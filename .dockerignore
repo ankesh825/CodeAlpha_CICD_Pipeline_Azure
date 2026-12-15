@@ -1,0 +1,13 @@
+__pycache__
+*.pyc
+.git
+.gitignore
+.env
+README.md
+LICENSE
+.azure
+azure-pipelines.yml
+infrastructure
+monitoring
+tests
+junit

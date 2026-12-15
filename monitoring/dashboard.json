@@ -1,0 +1,116 @@
+{
+  "properties": {
+    "lenses": {
+      "0": {
+        "order": 0,
+        "parts": {
+          "0": {
+            "position": { "x": 0, "y": 0, "rowSpan": 2, "colSpan": 4 },
+            "metadata": {
+              "type": "Extension/HubsExtension/PartType/MonitorChartPart",
+              "settings": {
+                "content": {
+                  "options": {
+                    "chart": {
+                      "metrics": [
+                        { "resourceMetadata": { "id": "/subscriptions/SUBSCRIPTION_ID/resourceGroups/rg-cicd-demo/providers/Microsoft.Web/sites/app-cicd-demo" }, "name": "Http2xx", "aggregationType": 1 },
+                        { "resourceMetadata": { "id": "/subscriptions/SUBSCRIPTION_ID/resourceGroups/rg-cicd-demo/providers/Microsoft.Web/sites/app-cicd-demo" }, "name": "Http5xx", "aggregationType": 1 }
+                      ],
+                      "title": "HTTP Status Codes",
+                      "visualization": { "chartType": 2, "legendVisualization": { "isVisible": true, "position": 2 } }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "1": {
+            "position": { "x": 4, "y": 0, "rowSpan": 2, "colSpan": 4 },
+            "metadata": {
+              "type": "Extension/HubsExtension/PartType/MonitorChartPart",
+              "settings": {
+                "content": {
+                  "options": {
+                    "chart": {
+                      "metrics": [
+                        { "resourceMetadata": { "id": "/subscriptions/SUBSCRIPTION_ID/resourceGroups/rg-cicd-demo/providers/Microsoft.Web/sites/app-cicd-demo" }, "name": "AverageResponseTime", "aggregationType": 1 },
+                        { "resourceMetadata": { "id": "/subscriptions/SUBSCRIPTION_ID/resourceGroups/rg-cicd-demo/providers/Microsoft.Web/sites/app-cicd-demo" }, "name": "CpuPercentage", "aggregationType": 1 }
+                      ],
+                      "title": "Performance Metrics",
+                      "visualization": { "chartType": 2, "legendVisualization": { "isVisible": true, "position": 2 } }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "2": {
+            "position": { "x": 0, "y": 2, "rowSpan": 2, "colSpan": 4 },
+            "metadata": {
+              "type": "Extension/HubsExtension/PartType/MonitorChartPart",
+              "settings": {
+                "content": {
+                  "options": {
+                    "chart": {
+                      "metrics": [
+                        { "resourceMetadata": { "id": "/subscriptions/SUBSCRIPTION_ID/resourceGroups/rg-cicd-demo/providers/Microsoft.Web/sites/app-cicd-demo" }, "name": "MemoryPercentage", "aggregationType": 1 }
+                      ],
+                      "title": "Memory Usage",
+                      "visualization": { "chartType": 2, "legendVisualization": { "isVisible": true, "position": 2 } }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "3": {
+            "position": { "x": 4, "y": 2, "rowSpan": 2, "colSpan": 4 },
+            "metadata": {
+              "type": "Extension/HubsExtension/PartType/MonitorChartPart",
+              "settings": {
+                "content": {
+                  "options": {
+                    "chart": {
+                      "metrics": [
+                        { "resourceMetadata": { "id": "/subscriptions/SUBSCRIPTION_ID/resourceGroups/rg-cicd-demo/providers/Microsoft.Web/sites/app-cicd-demo" }, "name": "Requests", "aggregationType": 1 }
+                      ],
+                      "title": "Request Count",
+                      "visualization": { "chartType": 1, "legendVisualization": { "isVisible": true, "position": 2 } }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "4": {
+            "position": { "x": 0, "y": 4, "rowSpan": 2, "colSpan": 8 },
+            "metadata": {
+              "type": "Extension/HubsExtension/PartType/MonitorChartPart",
+              "settings": {
+                "content": {
+                  "options": {
+                    "chart": {
+                      "metrics": [
+                        { "resourceMetadata": { "id": "/subscriptions/SUBSCRIPTION_ID/resourceGroups/rg-cicd-demo/providers/Microsoft.ContainerRegistry/registries/accicddemo" }, "name": "PullCount", "aggregationType": 1 },
+                        { "resourceMetadata": { "id": "/subscriptions/SUBSCRIPTION_ID/resourceGroups/rg-cicd-demo/providers/Microsoft.ContainerRegistry/registries/accicddemo" }, "name": "PushCount", "aggregationType": 1 }
+                      ],
+                      "title": "ACR Operations",
+                      "visualization": { "chartType": 2, "legendVisualization": { "isVisible": true, "position": 2 } }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "metadata": {
+      "model": {
+        "timeRange": { "value": { "relative": { "duration": 24, "timeUnit": 1 } }, "type": "MsPortalFx.Composition.Configuration.ValueTypes.TimeRange" },
+        "filterLocale": { "value": "en-us" },
+        "filters": { "value": { "MsPortalFx_TimeRange": { "model": { "format": "utc", "granularity": "auto", "relative": { "duration": 24, "timeUnit": 1 } } } } }
+      }
+    }
+  }
+}

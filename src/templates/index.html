@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CodeAlpha · Azure CI/CD Pipeline Dashboard</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div class="grid-bg"></div>
+<div class="gradient-bg">
+  <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+</div>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <div class="nav-left">
+      <div class="logo-mark">
+        <svg viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="url(#lg)"/><path d="M10 16l4 4 8-8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><defs><linearGradient id="lg" x1="0" y1="0" x2="32" y2="32"><stop offset="0%" stop-color="#0078D4"/><stop offset="100%" stop-color="#50E6FF"/></linearGradient></defs></svg>
+      </div>
+      <div class="nav-brand">
+        <span class="nav-title">Azure DevOps</span>
+        <span class="nav-sub">CI/CD Pipeline</span>
+      </div>
+    </div>
+    <div class="nav-center">
+      <div class="status-indicator" id="statusIndicator">
+        <span class="status-dot" id="statusDot"></span>
+        <span class="status-label" id="statusLabel">Checking Health...</span>
+      </div>
+    </div>
+    <div class="nav-right">
+      <div class="clock" id="clock">--:--:--</div>
+      <div class="env-pill" id="envPill">--</div>
+    </div>
+  </div>
+</nav>
+
+<div class="container">
+
+  <!-- ===== HERO ===== -->
+  <section class="hero">
+    <div class="hero-badge">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      CodeAlpha · Fully Automated Azure Pipeline
+    </div>
+    <h1 class="hero-title">
+      <span class="hero-line">Continuous Integration</span>
+      <span class="hero-line accent">&amp; Continuous Deployment</span>
+    </h1>
+    <p class="hero-desc">End-to-end automated pipeline powered by Azure Pipelines, Container Registry, App Service, and Application Insights — all defined as code with Bicep.</p>
+    <div class="hero-stats">
+      <div class="hero-stat"><span class="hero-num" id="heroUptime">--</span><span class="hero-lbl">Uptime</span></div>
+      <div class="hero-stat"><span class="hero-num">3</span><span class="hero-lbl">Pipeline Stages</span></div>
+      <div class="hero-stat"><span class="hero-num" id="heroRequests">--</span><span class="hero-lbl">Requests Handled</span></div>
+    </div>
+  </section>
+
+  <!-- ===== ARCHITECTURE FLOW ===== -->
+  <section class="flow-section">
+    <div class="sec-head">
+      <span class="sec-tag">Architecture</span>
+      <h2 class="sec-title">Pipeline Flow</h2>
+    </div>
+    <div class="flow-track">
+      <div class="flow-card" style="--i:0">
+        <div class="flow-num">01</div>
+        <div class="flow-circle code"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg></div>
+        <h4>Source</h4>
+        <p>Git push triggers the pipeline automatically</p>
+        <span class="flow-tech">Git + Azure Repos</span>
+      </div>
+      <div class="flow-conn"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 5l7 7-7 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="flow-card" style="--i:1">
+        <div class="flow-num">02</div>
+        <div class="flow-circle build"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></div>
+        <h4>Build &amp; Test</h4>
+        <p>Python deps, unit tests, Docker build</p>
+        <span class="flow-tech">Azure Pipelines CI</span>
+      </div>
+      <div class="flow-conn"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 5l7 7-7 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="flow-card" style="--i:2">
+        <div class="flow-num">03</div>
+        <div class="flow-circle acr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16 8l-4 4-4-4"/><path d="M16 16l-4-4-4 4"/></svg></div>
+        <h4>Container Registry</h4>
+        <p>Image tagged and pushed to ACR</p>
+        <span class="flow-tech">Azure Container Registry</span>
+      </div>
+      <div class="flow-conn"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 5l7 7-7 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="flow-card" style="--i:3">
+        <div class="flow-num">04</div>
+        <div class="flow-circle deploy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+        <h4>App Service</h4>
+        <p>Automated Linux container web deployment</p>
+        <span class="flow-tech">Azure App Service</span>
+      </div>
+      <div class="flow-conn"><svg viewBox="0 0 24 24"><path d="M5 12h14M13 5l7 7-7 7" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="flow-card" style="--i:4">
+        <div class="flow-num">05</div>
+        <div class="flow-circle monitor"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg></div>
+        <h4>Monitoring</h4>
+        <p>Health check endpoint and pipeline logs</p>
+        <span class="flow-tech">/health + Pipeline</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PIPELINE STAGES ===== -->
+  <section class="pipe-section">
+    <div class="sec-head">
+      <span class="sec-tag">Pipeline</span>
+      <h2 class="sec-title">Deployment Stages</h2>
+    </div>
+    <div class="pipe-grid">
+      <div class="pipe-card done" id="stageBuild" style="--i:0">
+        <div class="pipe-header">
+          <span class="pipe-badge done-badge" id="stageBuildBadge">Checking</span>
+          <span class="pipe-dur" id="stageBuildEnv">--</span>
+        </div>
+        <div class="pipe-icon-wrap done-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <h3 class="pipe-title">Source &amp; Build</h3>
+        <p class="pipe-desc">Python 3.12 setup, dependencies installed, Docker image built, and unit tests executed.</p>
+        <div class="pipe-tags">
+          <span class="pipe-tag green" id="stageBuildTag">Active</span>
+          <span class="pipe-tag dim" id="stageBuildId">{{ build_id }}</span>
+        </div>
+        <div class="pipe-prog"><div class="pipe-bar done-bar"></div></div>
+      </div>
+      <div class="pipe-card wait" id="stageAcr" style="--i:1">
+        <div class="pipe-header">
+          <span class="pipe-badge wait-badge" id="stageAcrBadge">Checking</span>
+          <span class="pipe-dur" id="stageAcrDur">--</span>
+        </div>
+        <div class="pipe-icon-wrap wait-icon" id="stageAcrIcon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <h3 class="pipe-title">Push to ACR</h3>
+        <p class="pipe-desc">Docker image tagged with build ID and pushed to Azure Container Registry.</p>
+        <div class="pipe-tags">
+          <span class="pipe-tag dim" id="stageAcrTag">Standby</span>
+          <span class="pipe-tag cyan">ACR</span>
+        </div>
+        <div class="pipe-prog"><div class="pipe-bar" id="stageAcrBar"></div></div>
+      </div>
+      <div class="pipe-card wait" id="stageInfra" style="--i:2">
+        <div class="pipe-header">
+          <span class="pipe-badge wait-badge" id="stageInfraBadge">Checking</span>
+          <span class="pipe-dur" id="stageInfraDur">--</span>
+        </div>
+        <div class="pipe-icon-wrap wait-icon" id="stageInfraIcon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <h3 class="pipe-title">Deploy Infrastructure</h3>
+        <p class="pipe-desc">Bicep templates deploy App Service Plan, ACR, and auto-scaling rules.</p>
+        <div class="pipe-tags">
+          <span class="pipe-tag dim" id="stageInfraTag">Standby</span>
+          <span class="pipe-tag purple">Bicep IaC</span>
+        </div>
+        <div class="pipe-prog"><div class="pipe-bar" id="stageInfraBar"></div></div>
+      </div>
+      <div class="pipe-card wait" id="stageDeploy" style="--i:3">
+        <div class="pipe-header">
+          <span class="pipe-badge wait-badge" id="stageDeployBadge">Checking</span>
+          <span class="pipe-dur" id="stageDeployDur">--</span>
+        </div>
+        <div class="pipe-icon-wrap wait-icon" id="stageDeployIcon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <h3 class="pipe-title">Deploy to App Service</h3>
+        <p class="pipe-desc">Container deployed to Azure App Service with health verification.</p>
+        <div class="pipe-tags">
+          <span class="pipe-tag dim" id="stageDeployTag">Standby</span>
+        </div>
+        <div class="pipe-prog"><div class="pipe-bar" id="stageDeployBar"></div></div>
+      </div>
+      <div class="pipe-card wait" id="stageSmoke" style="--i:4">
+        <div class="pipe-header">
+          <span class="pipe-badge wait-badge" id="stageSmokeBadge">Checking</span>
+          <span class="pipe-dur" id="stageSmokeDur">--</span>
+        </div>
+        <div class="pipe-icon-wrap wait-icon" id="stageSmokeIcon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        </div>
+        <h3 class="pipe-title">Smoke Tests</h3>
+        <p class="pipe-desc">Live /health, /api/info, and /api/metrics endpoint validation.</p>
+        <div class="pipe-tags">
+          <span class="pipe-tag dim" id="stageSmokeTag">Pending</span>
+        </div>
+        <div class="pipe-prog"><div class="pipe-bar" id="stageSmokeBar"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== DASHBOARD ===== -->
+  <section class="dash-section">
+    <div class="sec-head">
+      <span class="sec-tag">Dashboard</span>
+      <h2 class="sec-title">Live Overview</h2>
+    </div>
+    <div class="dash-grid">
+      <div class="dash-card" style="--i:0">
+        <div class="dash-head">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          Deployment Info
+        </div>
+        <div class="dash-body">
+          <div class="dash-row"><span class="dash-key">Version</span><span class="dash-val" id="version">--</span></div>
+          <div class="dash-row"><span class="dash-key">Build ID</span><span class="dash-val mono" id="buildIdVal">{{ build_id }}</span></div>
+          <div class="dash-row"><span class="dash-key">Environment</span><span class="dash-val" id="envVal">--</span></div>
+          <div class="dash-row"><span class="dash-key">Uptime</span><span class="dash-val" id="uptime">--</span></div>
+          <div class="dash-row"><span class="dash-key">Host</span><span class="dash-val mono" id="hostname">--</span></div>
+          <div class="dash-row"><span class="dash-key">Region</span><span class="dash-val" id="region">--</span></div>
+          <div class="dash-row"><span class="dash-key">Registry</span><span class="dash-val mono" id="registryVal">--</span></div>
+          <div class="dash-row"><span class="dash-key">Started At</span><span class="dash-val" id="deployTime">--</span></div>
+        </div>
+      </div>
+      <div class="dash-card" style="--i:1">
+        <div class="dash-head">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+          Azure Services
+        </div>
+        <div class="dash-body">
+          <div class="svc-row">
+            <div class="svc-icon-box acr-svc"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16 8l-4 4-4-4"/><path d="M16 16l-4-4-4 4"/></svg></div>
+            <div class="svc-meta"><span class="svc-name">Container Registry</span><span class="svc-desc" id="svcAcrDesc">--</span></div>
+            <span class="svc-pulse" id="svcAcrPulse"></span>
+          </div>
+          <div class="svc-row">
+            <div class="svc-icon-box app-svc"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+            <div class="svc-meta"><span class="svc-name">App Service</span><span class="svc-desc" id="svcAppDesc">--</span></div>
+            <span class="svc-pulse" id="svcAppPulse"></span>
+          </div>
+          <div class="svc-row">
+            <div class="svc-icon-box ins-svc"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V10"/><path d="M18 20V4"/><path d="M6 20v-4"/></svg></div>
+            <div class="svc-meta"><span class="svc-name">Application Insights</span><span class="svc-desc" id="svcInsDesc">Bicep &amp; /health Monitoring</span></div>
+            <span class="svc-pulse" id="svcInsPulse"></span>
+          </div>
+          <div class="svc-row">
+            <div class="svc-icon-box pl-svc"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg></div>
+            <div class="svc-meta"><span class="svc-name">Azure Pipelines</span><span class="svc-desc" id="svcPipeDesc">azure-pipelines.yml</span></div>
+            <span class="svc-pulse" id="svcPipePulse"></span>
+          </div>
+        </div>
+      </div>
+      <div class="dash-card" style="--i:2">
+        <div class="dash-head">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Live Metrics
+        </div>
+        <div class="dash-body">
+          <div class="metric-grp">
+            <div class="metric-row">
+              <span class="metric-lbl">Response Time</span>
+              <span class="metric-num" id="responseTime">--</span>
+            </div>
+            <div class="metric-tbar"><div class="metric-fbar cyan-bar" id="responseBar" style="width:0%"></div></div>
+          </div>
+          <div class="metric-grp">
+            <div class="metric-row">
+              <span class="metric-lbl">CPU Usage</span>
+              <span class="metric-num" id="cpuUsage">--</span>
+            </div>
+            <div class="metric-tbar"><div class="metric-fbar purple-bar" id="cpuBar" style="width:0%"></div></div>
+          </div>
+          <div class="metric-grp">
+            <div class="metric-row">
+              <span class="metric-lbl">Memory</span>
+              <span class="metric-num" id="memoryUsage">--</span>
+            </div>
+            <div class="metric-tbar"><div class="metric-fbar green-bar" id="memoryBar" style="width:0%"></div></div>
+          </div>
+          <div class="metric-grp">
+            <div class="metric-row">
+              <span class="metric-lbl">Requests / min</span>
+              <span class="metric-num" id="requestRate">--</span>
+            </div>
+            <div class="metric-tbar"><div class="metric-fbar orange-bar" id="requestsBar" style="width:0%"></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== TECH STACK ===== -->
+  <section class="tech-section">
+    <div class="sec-head">
+      <span class="sec-tag">Technology</span>
+      <h2 class="sec-title">Stack</h2>
+    </div>
+    <div class="tech-strip">
+      <div class="tile" style="--i:0"><div class="tile-icon ti-docker">D</div><span class="tile-name">Docker</span><span class="tile-desc">Containerization</span></div>
+      <div class="tile" style="--i:1"><div class="tile-icon ti-python">Py</div><span class="tile-name">Python + Flask</span><span class="tile-desc">Web App</span></div>
+      <div class="tile" style="--i:2"><div class="tile-icon ti-bicep">B</div><span class="tile-name">Bicep</span><span class="tile-desc">Infrastructure as Code</span></div>
+      <div class="tile" style="--i:3"><div class="tile-icon ti-azure">Az</div><span class="tile-name">Azure Cloud</span><span class="tile-desc">Cloud Platform</span></div>
+      <div class="tile" style="--i:4"><div class="tile-icon ti-pipe">P</div><span class="tile-name">Azure Pipelines</span><span class="tile-desc">CI/CD</span></div>
+    </div>
+  </section>
+</div>
+
+<footer class="foot">
+  <div class="foot-inner">
+    <span class="foot-note">Built with Azure · Automated CI/CD Pipeline</span>
+    <div class="foot-acts">
+      <button class="btn sec" id="refreshBtn" onclick="update(true)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        <span id="refreshLabel">Refresh</span>
+      </button>
+      <button class="btn prim" id="healthBtn" onclick="runHealthCheck()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        Health Check
+      </button>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ===== CLOCK =====
+(function(){
+  const el = document.getElementById('clock');
+  function tick(){
+    const d = new Date();
+    el.textContent = d.toLocaleTimeString('en-US',{hour12:false});
+  }
+  tick(); setInterval(tick, 1000);
+})();
+
+// ===== HELPERS =====
+function animateCounter(el, target, suffix, dur) {
+  if (!el) return;
+  const prev = parseFloat(el.textContent) || 0;
+  const tgt = parseFloat(target);
+  const dec = suffix === 'ms' ? 1 : 1;
+  if (Math.abs(tgt - prev) < 0.2) { el.textContent = tgt.toFixed(suffix === 'ms' ? 1 : 1).replace(/\.0$/, '') + suffix; return; }
+  const start = performance.now();
+  function frame(now) {
+    const t = Math.min((now - start) / dur, 1);
+    const eased = 1 - Math.pow(1 - t, 3);
+    const val = prev + (tgt - prev) * eased;
+    el.textContent = val.toFixed(dec).replace(/\.0$/, '') + suffix;
+    if (t < 1) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+function fadeVal(el, val) {
+  if (!el) return;
+  if (el.textContent === val) return;
+  el.style.transition = 'opacity .15s, transform .15s';
+  el.style.opacity = '0';
+  el.style.transform = 'translateY(4px)';
+  setTimeout(() => {
+    el.textContent = val;
+    el.style.opacity = '1';
+    el.style.transform = 'translateY(0)';
+  }, 150);
+}
+
+function fmtUptime(s) {
+  s = Number(s);
+  if (s < 60) return Math.floor(s) + 's';
+  if (s < 3600) return Math.floor(s / 60) + 'm ' + Math.floor(s % 60) + 's';
+  return Math.floor(s / 3600) + 'h ' + Math.floor((s % 3600) / 60) + 'm';
+}
+
+function animateBar(id, pct) {
+  const bar = document.getElementById(id);
+  if (!bar) return;
+  bar.style.transition = 'width 1.2s cubic-bezier(0.22, 1, 0.36, 1)';
+  bar.style.width = Math.min(Math.max(pct, 0), 100) + '%';
+}
+
+function setStageState(cardId, badgeId, tagId, iconId, barId, durId, state, badgeText, tagText, durText) {
+  const card = document.getElementById(cardId);
+  const badge = document.getElementById(badgeId);
+  const tag = document.getElementById(tagId);
+  const icon = document.getElementById(iconId);
+  const bar = document.getElementById(barId);
+  const dur = document.getElementById(durId);
+  if (!card) return;
+
+  card.classList.remove('done', 'progress', 'wait');
+  card.classList.add(state);
+
+  if (badge) {
+    badge.textContent = badgeText;
+    badge.className = 'pipe-badge ' + (state === 'done' ? 'done-badge' : state === 'progress' ? 'progress-badge' : 'wait-badge');
+  }
+  if (tag) {
+    tag.textContent = tagText;
+    tag.className = 'pipe-tag ' + (state === 'done' ? 'green' : state === 'progress' ? 'cyan' : 'dim');
+  }
+  if (icon) {
+    icon.className = 'pipe-icon-wrap ' + (state === 'done' ? 'done-icon' : state === 'progress' ? 'progress-icon' : 'wait-icon');
+    icon.innerHTML = state === 'done'
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
+  }
+  if (bar) {
+    bar.className = 'pipe-bar ' + (state === 'done' ? 'done-bar' : state === 'progress' ? 'progress-bar-fill' : '');
+    bar.style.width = state === 'done' ? '100%' : state === 'progress' ? '50%' : '0%';
+  }
+  if (dur && durText !== undefined) {
+    dur.textContent = durText;
+  }
+}
+
+function setHeaderStatus(ok, text) {
+  const label = document.getElementById('statusLabel');
+  const dot = document.getElementById('statusDot');
+  const box = document.getElementById('statusIndicator');
+  if (label) label.textContent = text;
+  if (dot) dot.style.background = ok ? 'var(--green)' : 'var(--red)';
+  if (label) label.style.color = ok ? 'var(--green)' : 'var(--red)';
+  if (box) {
+    box.style.background = ok ? 'rgba(0,230,118,.06)' : 'rgba(255,107,107,.08)';
+    box.style.borderColor = ok ? 'rgba(0,230,118,.12)' : 'rgba(255,107,107,.25)';
+  }
+}
+
+async function fetchJson(url) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(url + ' returned HTTP ' + res.status);
+  return res.json();
+}
+
+// ===== MAIN DATA UPDATE =====
+async function update(isManual) {
+  const refreshBtn = document.getElementById('refreshBtn');
+  const refreshLabel = document.getElementById('refreshLabel');
+  if (isManual && refreshBtn && refreshLabel) {
+    refreshBtn.disabled = true;
+    refreshLabel.textContent = 'Refreshing...';
+  }
+
+  const t0 = performance.now();
+  try {
+    const [health, info, metrics] = await Promise.all([
+      fetchJson('/health'),
+      fetchJson('/api/info'),
+      fetchJson('/api/metrics')
+    ]);
+    const probeMs = Math.max(1, Math.round(performance.now() - t0));
+
+    // Nav & Hero
+    const envTitle = health.environment.charAt(0).toUpperCase() + health.environment.slice(1);
+    setHeaderStatus(health.status === 'healthy', health.status === 'healthy' ? 'Healthy · HTTP 200' : 'Degraded');
+    fadeVal(document.getElementById('envPill'), envTitle);
+    document.getElementById('heroUptime').textContent = fmtUptime(health.uptime_seconds);
+    document.getElementById('heroRequests').textContent = metrics.total_requests;
+
+    // Deployment Info
+    fadeVal(document.getElementById('version'), health.version);
+    fadeVal(document.getElementById('buildIdVal'), info.build_id);
+    fadeVal(document.getElementById('envVal'), envTitle);
+    fadeVal(document.getElementById('uptime'), fmtUptime(health.uptime_seconds));
+    fadeVal(document.getElementById('hostname'), info.hostname);
+    fadeVal(document.getElementById('region'), info.region);
+    fadeVal(document.getElementById('registryVal'), info.registry);
+    fadeVal(document.getElementById('deployTime'), new Date(health.started_at).toLocaleString());
+
+    // Azure Services status
+    document.getElementById('svcAcrDesc').textContent = info.registry;
+    document.getElementById('svcAppDesc').textContent = info.app_service;
+    document.getElementById('svcAcrPulse').style.background = info.azure_configured ? 'var(--green)' : 'var(--orange)';
+    document.getElementById('svcAppPulse').style.background = health.status === 'healthy' ? 'var(--green)' : 'var(--red)';
+    document.getElementById('svcInsPulse').style.background = info.azure_configured ? 'var(--green)' : 'var(--orange)';
+    document.getElementById('svcPipePulse').style.background = info.azure_configured ? 'var(--green)' : 'var(--orange)';
+
+    // Pipeline Stages (honest live state)
+    document.getElementById('stageBuildBadge').textContent = info.azure_configured ? 'Completed' : 'Running Local';
+    document.getElementById('stageBuildEnv').textContent = envTitle;
+    document.getElementById('stageBuildTag').textContent = 'Flask App OK';
+    document.getElementById('stageBuildId').textContent = info.build_id;
+
+    if (info.azure_configured) {
+      setStageState('stageAcr', 'stageAcrBadge', 'stageAcrTag', 'stageAcrIcon', 'stageAcrBar', 'stageAcrDur', 'done', 'Configured', 'ACR Ready', info.region);
+      setStageState('stageInfra', 'stageInfraBadge', 'stageInfraTag', 'stageInfraIcon', 'stageInfraBar', 'stageInfraDur', 'done', 'Provisioned', 'Bicep IaC', info.region);
+      setStageState('stageDeploy', 'stageDeployBadge', 'stageDeployTag', 'stageDeployIcon', 'stageDeployBar', 'stageDeployDur', 'done', 'Active', 'Live', info.build_id);
+    } else {
+      setStageState('stageAcr', 'stageAcrBadge', 'stageAcrTag', 'stageAcrIcon', 'stageAcrBar', 'stageAcrDur', 'wait', 'Local Mode', 'Not Pushed', 'Local');
+      setStageState('stageInfra', 'stageInfraBadge', 'stageInfraTag', 'stageInfraIcon', 'stageInfraBar', 'stageInfraDur', 'wait', 'Local Mode', 'Standby', 'Local');
+      setStageState('stageDeploy', 'stageDeployBadge', 'stageDeployTag', 'stageDeployIcon', 'stageDeployBar', 'stageDeployDur', 'wait', 'Local Mode', 'Localhost', 'Local');
+    }
+
+    setStageState('stageSmoke', 'stageSmokeBadge', 'stageSmokeTag', 'stageSmokeIcon', 'stageSmokeBar', 'stageSmokeDur', 'done', 'Passed', 'HTTP 200', probeMs + 'ms');
+
+    // Real Live Metrics from /api/metrics
+    const rt = metrics.avg_response_ms > 0 ? metrics.avg_response_ms : probeMs;
+    animateCounter(document.getElementById('responseTime'), rt, 'ms', 500);
+    animateBar('responseBar', (rt / 200) * 100);
+
+    animateCounter(document.getElementById('cpuUsage'), metrics.cpu_percent, '%', 500);
+    animateBar('cpuBar', metrics.cpu_percent);
+
+    animateCounter(document.getElementById('memoryUsage'), metrics.memory_percent, '%', 500);
+    animateBar('memoryBar', metrics.memory_percent);
+
+    document.getElementById('requestRate').textContent = metrics.requests_per_min + '/min';
+    animateBar('requestsBar', (metrics.requests_per_min / 60) * 100);
+  } catch (err) {
+    setHeaderStatus(false, 'Service Unavailable');
+    setStageState('stageSmoke', 'stageSmokeBadge', 'stageSmokeTag', 'stageSmokeIcon', 'stageSmokeBar', 'stageSmokeDur', 'wait', 'Failed', 'Error', '--');
+    document.querySelectorAll('.dash-val, .metric-num').forEach(e => {
+      e.textContent = '⚠';
+    });
+  } finally {
+    if (isManual && refreshBtn && refreshLabel) {
+      refreshBtn.disabled = false;
+      refreshLabel.textContent = 'Refresh';
+    }
+  }
+}
+
+function runHealthCheck() {
+  update(true);
+  window.open('/health', '_blank');
+}
+
+update(false);
+setInterval(() => update(false), 10000);
+
+// ===== SCROLL REVEAL =====
+(function(){
+  const obs = new IntersectionObserver(
+    entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.opacity = '1';
+          entry.target.style.transform = 'translateY(0)';
+        }
+      });
+    },
+    { threshold: 0.1 }
+  );
+  document.querySelectorAll('.dash-card, .pipe-card, .tile, .flow-card').forEach(el => {
+    obs.observe(el);
+  });
+})();
+
+// ===== DYNAMIC FLOW CARD GLOW =====
+(function(){
+  setTimeout(() => {
+    document.querySelectorAll('.flow-card').forEach(n => {
+      n.style.borderColor = 'rgba(80, 230, 255, 0.25)';
+    });
+  }, 2000);
+})();
+</script>
+</body>
+</html>

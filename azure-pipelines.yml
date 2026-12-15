@@ -1,0 +1,149 @@
+trigger:
+  branches:
+    include:
+      - main
+      - develop
+
+pr:
+  branches:
+    include:
+      - main
+
+variables:
+  # Update these variables with your own Azure / Azure DevOps values
+  azureSubscription: 'Azure-Service-Connection'
+  acrServiceConnection: 'acr-service-connection'
+  resourceGroup: 'rg-cicd-demo'
+  location: 'eastus'
+  acrName: 'accicddemo'
+  appServiceName: 'app-cicd-demo'
+  imageRepository: 'flask-web-app'
+  containerRegistry: '$(acrName).azurecr.io'
+  tag: '$(Build.BuildId)'
+  dockerfilePath: '$(Build.SourcesDirectory)/Dockerfile'
+  vmImageName: 'ubuntu-latest'
+
+stages:
+  # ─────────────────────────────────────────────
+  # STAGE 1: Build, Test & Push to ACR
+  # ─────────────────────────────────────────────
+  - stage: Build
+    displayName: 'Build and Test'
+    jobs:
+      - job: BuildJob
+        displayName: 'Build Application'
+        pool:
+          vmImage: $(vmImageName)
+        steps:
+          - task: UsePythonVersion@0
+            displayName: 'Use Python 3.12'
+            inputs:
+              versionSpec: '3.12'
+              addToPath: true
+
+          - script: |
+              python -m pip install --upgrade pip
+              pip install -r src/requirements.txt
+              pip install pytest
+            displayName: 'Install dependencies'
+
+          - script: |
+              PYTHONPATH=src python -m pytest tests/ -v --junitxml=junit/test-results.xml
+            displayName: 'Run unit tests'
+
+          - task: PublishTestResults@2
+            displayName: 'Publish test results'
+            condition: succeededOrFailed()
+            inputs:
+              testResultsFormat: 'JUnit'
+              testResultsFiles: 'junit/test-results.xml'
+
+          - task: Docker@2
+            displayName: 'Build and push Docker image to ACR'
+            condition: and(succeeded(), ne(variables['Build.Reason'], 'PullRequest'))
+            inputs:
+              command: 'buildAndPush'
+              repository: '$(imageRepository)'
+              dockerfile: '$(dockerfilePath)'
+              buildContext: '$(Build.SourcesDirectory)'
+              containerRegistry: '$(acrServiceConnection)'
+              tags: |
+                $(tag)
+                latest
+
+          - task: PublishBuildArtifacts@1
+            displayName: 'Publish Bicep artifacts'
+            inputs:
+              pathToPublish: 'infrastructure'
+              artifactName: 'bicep-templates'
+
+  # ─────────────────────────────────────────────
+  # STAGE 2: Deploy to Azure App Service
+  # ─────────────────────────────────────────────
+  - stage: Deploy
+    displayName: 'Deploy to Azure App Service'
+    dependsOn: Build
+    condition: and(succeeded(), ne(variables['Build.Reason'], 'PullRequest'))
+    jobs:
+      - deployment: DeployWebApp
+        displayName: 'Deploy Web App'
+        environment: 'production'
+        pool:
+          vmImage: $(vmImageName)
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - download: current
+                  artifact: bicep-templates
+
+                - task: AzureCLI@2
+                  displayName: 'Deploy infrastructure with Bicep'
+                  inputs:
+                    azureSubscription: '$(azureSubscription)'
+                    scriptType: bash
+                    scriptLocation: inlineScript
+                    inlineScript: |
+                      az group create --name $(resourceGroup) --location $(location)
+
+                      az deployment group create \
+                        --resource-group $(resourceGroup) \
+                        --template-file $(Pipeline.Workspace)/bicep-templates/main.bicep \
+                        --parameters \
+                          acrName=$(acrName) \
+                          appServiceName=$(appServiceName) \
+                          location=$(location) \
+                          imageName=$(imageRepository) \
+                          imageTag=$(tag) \
+                          containerRegistry=$(containerRegistry)
+
+                - task: AzureWebAppContainer@1
+                  displayName: 'Deploy to Azure App Service'
+                  inputs:
+                    azureSubscription: '$(azureSubscription)'
+                    appName: '$(appServiceName)'
+                    containers: '$(containerRegistry)/$(imageRepository):$(tag)'
+                    appSettings: '-WEBSITES_PORT 5000 -APP_VERSION $(tag) -APP_ENV production -BUILD_ID $(Build.BuildId) -REGION $(location) -DOCKER_REGISTRY_SERVER_URL https://$(containerRegistry)'
+
+  # ─────────────────────────────────────────────
+  # STAGE 3: Basic Pipeline Monitoring
+  # ─────────────────────────────────────────────
+  - stage: Monitor
+    displayName: 'Basic Pipeline Monitoring'
+    dependsOn: Deploy
+    condition: succeeded()
+    jobs:
+      - job: HealthCheck
+        displayName: 'Verify App Health Endpoint'
+        pool:
+          vmImage: $(vmImageName)
+        steps:
+          - script: |
+              echo "Checking deployed application health..."
+              if ! curl -fsS --retry 5 --retry-delay 10 "https://$(appServiceName).azurewebsites.net/health"; then
+                echo "##[error]Health check failed for https://$(appServiceName).azurewebsites.net/health"
+                exit 1
+              fi
+              echo ""
+              echo "Health check passed for $(appServiceName)."
+            displayName: 'Run post-deployment health check'

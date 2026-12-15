@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+junit/
+.venv/
+venv/
+.env
+
+# Terraform / Misc (from reference repo 2)
+.terraform*
+*.tfplan*
+*.tfstate*
+*b64
+*.jks
+*GoogleService*.plist
+.DS_Store
+# Local Azure configuration
+.azure/
+
+# Environment and credentials
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.publishsettings
+
+# IDE and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Generated Bicep output
+infrastructure/*.json
+infrastructure/modules/*.json
