@@ -197,7 +197,6 @@ az webapp create --resource-group rg-cicd-demo --plan <your-app-plan> --name <yo
 *(Optional monitoring setup: replace `alertEmail` in `monitoring/alerts.bicep` and `SUBSCRIPTION_ID` in `monitoring/dashboard.json`, then run `.azure/pipelines/monitoring.yml` manually.)*
 
 ---
-
 ## 11. Verification Results, Limitations & Untested Items
 
 ### Verified Locally
@@ -210,16 +209,22 @@ az webapp create --resource-group rg-cicd-demo --plan <your-app-plan> --name <yo
 - **Health endpoint:** `/health` returned healthy application status.
 - **Azure CLI:** Azure CLI installed and verified.
 - **Bicep compilation:** Main template and both infrastructure modules compiled successfully.
-- **GitHub Actions YAML:** Workflow syntax validated; configured for push and pull request triggers.
+
+### GitHub Actions CI Verification
+
+- **Workflow:** CodeAlpha CI-CD Pipeline.
+- **Latest run:** Successful (Run #3).
+- **Commit:** `54a26ca`.
+- **Branch:** `main`.
+- **Execution time:** 25 seconds.
+- **Pipeline tasks:** Dependency installation, unit testing, Docker image build and image verification.
 
 ### Limitations & Untested Items
 
-- **GitHub Actions:** Workflow configured locally; remote execution is pending GitHub push.
 - **Azure subscription:** No Azure subscription is configured.
 - **Azure deployment:** ACR creation, App Service deployment and cloud monitoring have not been executed.
-- **Azure DevOps pipeline:** Real cloud execution requires Azure subscription and configured service connections.
+- **Azure DevOps pipeline:** Real cloud execution requires an Azure subscription and configured service connections.
 - **Cloud costs:** No Azure resources have been provisioned or billed through this project.
-
 ---
 
 ## 12. Screenshots (Placeholders)
